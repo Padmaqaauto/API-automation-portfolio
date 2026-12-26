@@ -26,6 +26,7 @@ class CustomWorld extends World {
     this.testData = null;
     this.scenarioData = null;
     this.storeOrderCleanupId = null;
+    this.scenarioPetId = null;
     this.variables = {};
     this.pickle = null;
   }

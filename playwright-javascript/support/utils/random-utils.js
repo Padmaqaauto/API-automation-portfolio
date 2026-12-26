@@ -4,6 +4,19 @@ const suffix = () => `${Date.now()}-${randomInt(0, 100000)}`;
 
 export const generateUniqueId = () => randomInt(100000000, 1000000000);
 
+// Stay within JavaScript's safe integer range while providing 48 bits of
+// randomness across independent scenarios and CI workers.
+export const generateUniquePetId = () =>
+  randomInt(1000000000000, 281474976710656);
+
+export function getOrCreateScenarioPetId(world) {
+  if (world.scenarioPetId === null || world.scenarioPetId === undefined) {
+    world.scenarioPetId = generateUniquePetId();
+  }
+
+  return world.scenarioPetId;
+}
+
 export const generatePetName = () => `pet-${suffix()}`;
 
 export const generateUsername = () => `user-${suffix()}`;

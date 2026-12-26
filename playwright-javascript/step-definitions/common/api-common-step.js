@@ -15,6 +15,7 @@ import {
 } from "../../support/utils/data-utils.js";
 
 import { ApiRequestBuilderUtils } from "../../support/utils/api-request-builder-utils.js";
+import { getOrCreateScenarioPetId } from "../../support/utils/random-utils.js";
 import { PostPetIdUploadImagePage } from "../../page-objects/pages/pet/pet-post-petId-upload-image.page.js";
 
 const uploadImagePage = new PostPetIdUploadImagePage();
@@ -1328,6 +1329,21 @@ Given(
       setNestedValue(requestBody, field, resolvedValue);
     }
 
+    // Pet creation scenarios can run concurrently in separate CI workers.
+    // Use one scenario-scoped ID in the payload and retain it on this World.
+    if (
+      String(endpoint.method).trim().toUpperCase() === "POST" &&
+      (endpoint.path ?? endpoint.basePath) === "/pet" &&
+      Number.isSafeInteger(requestBody.id) &&
+      requestBody.id > 0
+    ) {
+      requestBody.id = getOrCreateScenarioPetId(this);
+      this.variables = {
+        ...(this.variables ?? {}),
+        petId: requestBody.id,
+      };
+    }
+
     /* =====================================================
            9. REQUEST BUILDER
            ===================================================== */
@@ -1799,6 +1815,15 @@ Then(
     this.response = this.apiResult.response;
     this.responseBody =
       this.apiResult.body ?? this.apiResult.responseBody ?? this.apiResult.data;
+
+    if (
+      this.responseBody?.id !== undefined &&
+      String(this.responseBody.id) !== String(petId)
+    ) {
+      throw new Error(
+        `GET response pet ID "${this.responseBody.id}" does not match the stored scenario ID "${petId}".`,
+      );
+    }
 
     console.log("[Updated Pet Retrieved]", {
       endpointKey,
