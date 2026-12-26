@@ -38,17 +38,14 @@ Feature: Retrieve Store Order by ID
       | storeOrderPost | storeOrderById | delivered_order  | 200          | 200          | application/json | store-order-api-schema.json |
 
   @API @Store @GetStoreOrderById @Regression @Negative
-  Scenario Outline: Retrieve a non-existing order
-    Given the user creates a GET request URL and headers with api data "<apiData>"
+  Scenario: Retrieve a non-existing order
+    Given an order ID is generated for this request
+    And the user creates a GET request URL and headers with api data "storeOrderById"
+    And the generated order ID is confirmed to be absent
     When the user sends a GET request to API
-    Then verify the response status code should be "<expectedStatus>"
-    And verify the content type in response header should be "<contentType>"
-    And verify the response schema should be matching "<responseSchema>"
-
-    Examples:
-      | apiData        | orderId | expectedStatus | contentType      | responseSchema                    |
-      | storeOrderById | 1       | 404            | application/json | store-order-error-api-schema.json |
-      | storeOrderById | 2       | 404            | application/json | store-order-error-api-schema.json |
+    Then verify the response status code should be "404"
+    And verify the content type in response header should be "application/json"
+    And verify the response schema should be matching "store-order-error-api-schema.json"
 
   @API @Store @GetStoreOrderById @Regression @Negative
   Scenario Outline: Reject an invalid order ID

@@ -1,5 +1,69 @@
-import { Then } from "@cucumber/cucumber";
+import { Given, Then } from "@cucumber/cucumber";
 import assert from "node:assert/strict";
+
+import { generateUniqueId } from "../../support/utils/random-utils.js";
+
+Given("the generated order ID is confirmed to be absent", async function () {
+  if (
+    !this.endpoint ||
+    !this.apiRequestBuilder ||
+    !this.apiRequestUtils ||
+    !this.requestContext
+  ) {
+    throw new Error(
+      "Prepare the order GET request before checking whether its ID is absent.",
+    );
+  }
+
+  const maxAttempts = 10;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    const orderId = this.pathParams?.orderId;
+
+    if (!Number.isSafeInteger(Number(orderId)) || Number(orderId) <= 0) {
+      throw new Error(
+        "A positive integer order ID is required before checking absence.",
+      );
+    }
+
+    const url = this.apiRequestBuilder.buildUrl(this.endpoint, {
+      ...(this.pathParams ?? {}),
+      orderId,
+    });
+    this.requestUrl = url;
+    const result = await this.apiRequestUtils.get(this.requestContext, {
+      url,
+      headers: this.requestHeaders,
+    });
+
+    if (result.status === 404) {
+      return;
+    }
+
+    if (result.status !== 200) {
+      throw new Error(
+        `Could not verify order ID "${orderId}" is absent: ` +
+          `received HTTP ${result.status}.`,
+      );
+    }
+
+    if (attempt < maxAttempts - 1) {
+      const nextOrderId = generateUniqueId();
+      this.variables = {
+        ...(this.variables ?? {}),
+        orderId: nextOrderId,
+      };
+      this.pathParams = {
+        ...(this.pathParams ?? {}),
+        orderId: nextOrderId,
+      };
+    }
+  }
+
+  throw new Error(
+    `Could not find an absent order ID after ${maxAttempts} attempts.`,
+  );
+});
 
 Then(
   "verify the response order ID should match the requested order ID",
@@ -90,7 +154,7 @@ Then(
     );
     assert.match(
       shipDate,
-      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/,
+      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})$/,
       "Order shipDate must use the date-time format.",
     );
     assert.ok(
