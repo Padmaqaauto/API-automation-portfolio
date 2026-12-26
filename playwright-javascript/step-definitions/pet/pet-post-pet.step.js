@@ -30,6 +30,16 @@ Then("save the created pet details for the following GET", function () {
     throw new Error("POST response did not contain a pet ID.");
   }
 
+  if (
+    this.scenarioPetId !== undefined &&
+    this.scenarioPetId !== null &&
+    String(responseBody.id) !== String(this.scenarioPetId)
+  ) {
+    throw new Error(
+      `POST response pet ID "${responseBody.id}" does not match the scenario ID "${this.scenarioPetId}".`,
+    );
+  }
+
   this.createdPet = structuredClone(responseBody);
   this.createdPetId = responseBody.id;
   this.variables = {
