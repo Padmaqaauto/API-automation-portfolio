@@ -29,7 +29,7 @@
     "@types/node": "^26.6.12",
     "cucumber-html-reporter": "^7.2.1",
     "eslint": "^10.17.0",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "open": "^11.0.4",
     "prettier": "^3.10.1"
   }
