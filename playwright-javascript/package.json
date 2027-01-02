@@ -28,7 +28,7 @@
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "cucumber-html-reporter": "^7.2.1",
-    "eslint": "^10.15.0",
+    "eslint": "^10.17.0",
     "globals": "^17.15.0",
     "open": "^11.0.4",
     "prettier": "^3.10.1"
